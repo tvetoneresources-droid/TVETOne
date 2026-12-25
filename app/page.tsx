@@ -66,21 +66,15 @@ type MarketplaceResource = {
   resource_type: string;
   access_type: "free" | "paid";
   price_kes: number | null;
+  original_file_name: string | null;
+  file_path: string;
   courses: Relation<{
     course_name: string;
     qualification_level: string;
-    original_file_name: string | null;
-file_path: string;
   }>;
-  units: Relation<{
-    unit_name: string;
-  }>;
-  assessment_bodies: Relation<{
-    name: string;
-  }>;
-  assessment_series: Relation<{
-    series_name: string;
-  }>;
+  units: Relation<{ unit_name: string }>;
+  assessment_bodies: Relation<{ name: string }>;
+  assessment_series: Relation<{ series_name: string }>;
 };
 
 type Relation<T> = T | T[] | null;
@@ -436,7 +430,7 @@ const filteredResources = marketplaceResources.filter((resource) => {
         Approved learning materials will appear here.
       </p>
     </div>
-)}
+)}    
   {!resourcesLoading && !resourcesError && marketplaceResources.length > 0 && (
    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[250px_minmax(0,1fr)]">
 

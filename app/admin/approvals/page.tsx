@@ -18,6 +18,7 @@ type Resource = {
   course_id: string;
   unit_id: string | null;
   created_at: string;
+  status: string;
   course_name?: string;
   qualification_level?: string;
   unit_name?: string;

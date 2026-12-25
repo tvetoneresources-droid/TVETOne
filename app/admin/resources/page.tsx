@@ -20,12 +20,11 @@ type Resource = {
   courses: {
     course_name: string;
     qualification_level: string;
-  } | null;
+  }[];
   units: {
     unit_name: string;
-  } | null;
+  }[];
 };
-
 export default function ResourceManagement() {
   const router = useRouter();
 
@@ -94,11 +93,14 @@ export default function ResourceManagement() {
   }, [router]);
 
   const filteredResources = resources.filter((resource) => {
-    const matchesSearch =
-      resource.title.toLowerCase().includes(search.toLowerCase()) ||
-      resource.resource_type.toLowerCase().includes(search.toLowerCase()) ||
-      (resource.courses?.course_name || "")
-        .toLowerCase().includes(search.toLowerCase());
+   const matchesSearch =
+  resource.title.toLowerCase().includes(search.toLowerCase()) ||
+  resource.resource_type.toLowerCase().includes(search.toLowerCase()) ||
+  (resource.courses?.some((course) =>
+    (course.course_name || "")
+      .toLowerCase()
+      .includes(search.toLowerCase())
+  ) ?? false);
 
     const matchesStatus =
       statusFilter === "all" ||
@@ -239,16 +241,16 @@ export default function ResourceManagement() {
                       {resource.title}
                     </p>
                     <p className="mt-1 text-xs text-slate-400">
-                      {resource.units?.unit_name || "No unit specified"}
+                      {resource.units?.[0]?.unit_name || "No unit specified"}
                     </p>
                   </td>
 
                   <td className="p-4">
                     <p className="font-medium">
-                      {resource.courses?.course_name || "Unknown"}
+                      {resource.courses?.[0]?.course_name || "Unknown"}
                     </p>
                     <p className="text-xs text-slate-400">
-                      {resource.courses?.qualification_level || ""}
+                      {resource.courses?.[0]?.qualification_level || ""}
                     </p>
                   </td>
 
