@@ -13,6 +13,7 @@ export default function ContributorRegisterPage() {
   const [experience, setExperience] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -21,6 +22,11 @@ export default function ContributorRegisterPage() {
     e.preventDefault();
     setMessage("");
     setError("");
+
+    if (!termsAccepted) {
+      setError("You must accept the Contributor Terms and Conditions.");
+      return;
+    }
 
     if (password.length < 6) {
       setError("Your password must have at least 6 characters.");
@@ -44,6 +50,8 @@ export default function ContributorRegisterPage() {
           specialization,
           experience,
           contributor_application: "true",
+          contributor_terms_version: "contributor-terms-v1",
+          contributor_terms_accepted_at: new Date().toISOString(),
         },
       },
     });
@@ -63,7 +71,7 @@ export default function ContributorRegisterPage() {
     setMessage(
       data.session
         ? "Your account and contributor application have been created. Your application is awaiting administrator review."
-        : "Your registration has been received. Please check your email to confirm your account. Your contributor application is awaiting administrator review.This may take upto 2 business days."
+        : "Your registration has been received. Please check your email to confirm your account. Your contributor application is awaiting administrator review. This may take up to 2 business days."
     );
   }
 
@@ -186,6 +194,31 @@ export default function ContributorRegisterPage() {
                 className="w-full rounded-lg border p-3"
                 placeholder="Enter your password again"
               />
+            </div>
+
+            <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
+              <label className="flex items-start gap-3 text-sm text-slate-700">
+                <input
+                  type="checkbox"
+                  required
+                  checked={termsAccepted}
+                  onChange={(e) => setTermsAccepted(e.target.checked)}
+                  className="mt-1 h-4 w-4 accent-orange-500"
+                />
+                <span>
+                  I have read and agree to the{" "}
+                  <Link
+                    href="/contributor/terms"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-bold text-orange-600 underline"
+                  >
+                    TVETOne Contributor Terms and Conditions
+                  </Link>
+                  . I understand the revenue-sharing arrangement and the
+                  contributor responsibilities.
+                </span>
+              </label>
             </div>
 
             {error && (

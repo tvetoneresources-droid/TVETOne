@@ -19,7 +19,12 @@ const navLinks = [
 
 export default function PublicNavbar() {
   const pathname = usePathname();
-
+if (
+  pathname.startsWith("/admin") ||
+  pathname.startsWith("/contributor")
+) {
+  return null;
+}
   return (
     <header className="sticky top-0 z-50 bg-white shadow-sm">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-3">

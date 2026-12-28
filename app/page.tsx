@@ -66,15 +66,27 @@ type MarketplaceResource = {
   resource_type: string;
   access_type: "free" | "paid";
   price_kes: number | null;
+
+  // These belong directly to the resource
   original_file_name: string | null;
-  file_path: string;
+  file_path: string | null;
+
   courses: Relation<{
     course_name: string;
     qualification_level: string;
   }>;
-  units: Relation<{ unit_name: string }>;
-  assessment_bodies: Relation<{ name: string }>;
-  assessment_series: Relation<{ series_name: string }>;
+
+  units: Relation<{
+    unit_name: string;
+  }>;
+
+  assessment_bodies: Relation<{
+    name: string;
+  }>;
+
+  assessment_series: Relation<{
+    series_name: string;
+  }>;
 };
 
 type Relation<T> = T | T[] | null;
@@ -758,15 +770,58 @@ setAppliedMaxPrice("");
         </div>
       </div>
 
-      <div className="mt-8 flex justify-end">
-        <button
-          type="button"
-          onClick={() => setSelectedResource(null)}
-          className="rounded-lg border border-slate-300 px-5 py-2.5 font-semibold text-slate-700 hover:bg-slate-50"
-        >
-          Close Preview
-        </button>
-      </div>
+      <div className="mt-8 flex items-center justify-between gap-4 border-t border-slate-100 pt-5">
+  <button
+    type="button"
+    onClick={async () => {
+  if (selectedResource.access_type === "paid") {
+    alert("Payment integration is coming soon. You cannot download this resource until payment is completed.");
+    return;
+  }
+
+  try {
+    const { data, error } = await supabase.functions.invoke(
+      "get-resource-download",
+      {
+        body: {
+          resourceId: selectedResource.id,
+        },
+      }
+    );
+
+    if (error) {
+      console.error("Download error:", error);
+      alert("Unable to download this resource. Please try again.");
+      return;
+    }
+
+    if (!data?.success || !data?.downloadUrl) {
+      alert(data?.error || "Unable to prepare the download.");
+      return;
+    }
+
+    window.open(data.downloadUrl, "_blank", "noopener,noreferrer");
+
+  } catch (error) {
+    console.error("Unexpected download error:", error);
+    alert("An unexpected error occurred. Please try again.");
+  }
+}}
+    className="rounded-lg bg-green-600 px-5 py-2.5 font-bold text-white shadow-sm hover:bg-green-700"
+  >
+    {selectedResource.access_type === "free"
+      ? "Download Resource"
+      : "Proceed to Purchase"}
+  </button>
+
+  <button
+    type="button"
+    onClick={() => setSelectedResource(null)}
+    className="rounded-lg border border-slate-300 px-5 py-2.5 font-semibold text-slate-700 hover:bg-slate-50"
+  >
+    Close Preview
+  </button>
+</div>
     </div>
   </div>
 )}
