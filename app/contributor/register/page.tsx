@@ -1,9 +1,9 @@
-
 "use client";
 
 import { useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
+import ContributorTermsContent from "../terms-content";
 
 export default function ContributorRegisterPage() {
   const [fullName, setFullName] = useState("");
@@ -39,7 +39,6 @@ export default function ContributorRegisterPage() {
     }
 
     setLoading(true);
-
     const { data, error: signUpError } = await supabase.auth.signUp({
       email,
       password,
@@ -57,7 +56,6 @@ export default function ContributorRegisterPage() {
     });
 
     setLoading(false);
-
     if (signUpError) {
       setError(signUpError.message);
       return;
@@ -77,15 +75,15 @@ export default function ContributorRegisterPage() {
 
   return (
     <main className="min-h-screen bg-slate-50 px-5 py-12">
-      <div className="mx-auto max-w-2xl rounded-2xl bg-white p-8 shadow-md">
+      <div className="mx-auto max-w-3xl rounded-2xl bg-white p-6 shadow-md sm:p-8">
         <div className="mb-8 text-center">
           <div className="mb-3 text-4xl">🎓</div>
           <h1 className="text-3xl font-extrabold text-blue-950">
             Become a TVETOne Contributor
           </h1>
           <p className="mt-3 text-slate-600">
-            Create your account and apply to share your learning resources
-            with the TVET community.
+            Create your account and apply to share your learning resources with
+            the TVET community.
           </p>
         </div>
 
@@ -196,30 +194,46 @@ export default function ContributorRegisterPage() {
               />
             </div>
 
-            <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
-              <label className="flex items-start gap-3 text-sm text-slate-700">
-                <input
-                  type="checkbox"
-                  required
-                  checked={termsAccepted}
-                  onChange={(e) => setTermsAccepted(e.target.checked)}
-                  className="mt-1 h-4 w-4 accent-orange-500"
-                />
-                <span>
-                  I have read and agree to the{" "}
-                  <Link
-                    href="/contributor/terms"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-bold text-orange-600 underline"
-                  >
-                    TVETOne Contributor Terms and Conditions
-                  </Link>
-                  . I understand the revenue-sharing arrangement and the
-                  contributor responsibilities.
-                </span>
-              </label>
-            </div>
+            <section className="overflow-hidden rounded-xl border border-slate-200">
+              <div className="border-b border-slate-200 bg-slate-50 p-4">
+                <h2 className="text-lg font-bold text-blue-950">
+                  Contributor Terms and Conditions
+                </h2>
+                <p className="mt-1 text-xs text-slate-500">
+                  Version: contributor-terms-v1 · Effective date: 25 December 2026
+                </p>
+                <p className="mt-2 text-sm leading-6 text-slate-600">
+                  Please read all the terms below. You can review them here
+                  without leaving the registration page.
+                </p>
+              </div>
+
+              <div
+                className="max-h-[460px] overflow-y-auto p-4 sm:p-5"
+                tabIndex={0}
+                aria-label="Full TVETOne Contributor Terms and Conditions"
+              >
+                <ContributorTermsContent />
+              </div>
+
+              <div className="border-t border-slate-200 bg-slate-50 p-4">
+                <label className="flex items-start gap-3 text-sm leading-6 text-slate-700">
+                  <input
+                    type="checkbox"
+                    required
+                    checked={termsAccepted}
+                    onChange={(e) => setTermsAccepted(e.target.checked)}
+                    className="mt-1 h-4 w-4 shrink-0 accent-orange-500"
+                  />
+                  <span>
+                    I confirm that I have read, understood and agree to these
+                    Contributor Terms and Conditions, including the 70%
+                    contributor / 30% TVETOne revenue-sharing arrangement and
+                    the KSh 500 minimum withdrawal threshold.
+                  </span>
+                </label>
+              </div>
+            </section>
 
             {error && (
               <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
